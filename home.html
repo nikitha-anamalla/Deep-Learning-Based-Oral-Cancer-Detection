@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="hero-section text-center">
+    <div class="container">
+        <h1 class="display-4 mb-4">Oral Cancer Detection System</h1>
+        <p class="lead mb-4">Early detection through AI-powered image analysis</p>
+        <a href="{{ url_for('signup') if not session.username else url_for('predict') }}" class="btn btn-primary btn-lg">
+            Get Started <i class="fas fa-arrow-right ms-2"></i>
+        </a>
+    </div>
+</div>
+
+<div class="container my-5">
+    <!-- Introduction Section -->
+    <div class="row mb-5">
+        <div class="col-lg-8 mx-auto text-center">
+            <h2 class="mb-4">Understanding Oral Cancer</h2>
+            <p class="lead">Oral cancer is a serious condition that affects thousands of people worldwide. Early detection is crucial for successful treatment and improved survival rates. Our AI-powered system helps identify potential oral lesions through image analysis.</p>
+        </div>
+    </div>
+
+    <!-- Classification Types -->
+    <div class="row">
+        <div class="col-md-6 col-lg-3 mb-4">
+            <div class="card h-100 text-center">
+                <div class="card-body">
+                    <div class="mb-3">
+                        <i class="fas fa-check-circle fa-3x text-success"></i>
+                    </div>
+                    <h5 class="card-title">Normal</h5>
+                    <p class="card-text">Healthy oral tissue with normal appearance, color, and texture. Pink, moist, and uniform surface.</p>
+                    <div class="mt-3">
+                        <span class="badge bg-success">Healthy</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3 mb-4">
+            <div class="card h-100 text-center">
+                <div class="card-body">
+                    <div class="mb-3">
+                        <i class="fas fa-info-circle fa-3x text-info"></i>
+                    </div>
+                    <h5 class="card-title">Benign Lesions</h5>
+                    <p class="card-text">Non-cancerous growths that don't spread to other tissues. Generally harmless but should be monitored.</p>
+                    <div class="mt-3">
+                        <span class="badge bg-info">Non-cancerous</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3 mb-4">
+            <div class="card h-100 text-center">
+                <div class="card-body">
+                    <div class="mb-3">
+                        <i class="fas fa-exclamation-triangle fa-3x text-warning"></i>
+                    </div>
+                    <h5 class="card-title">Pre-cancerous</h5>
+                    <p class="card-text">Abnormal tissue changes that may develop into cancer if left untreated. Requires medical attention.</p>
+                    <div class="mt-3">
+                        <span class="badge bg-warning">Requires monitoring</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3 mb-4">
+            <div class="card h-100 text-center">
+                <div class="card-body">
+                    <div class="mb-3">
+                        <i class="fas fa-times-circle fa-3x text-danger"></i>
+                    </div>
+                    <h5 class="card-title">Malignant</h5>
+                    <p class="card-text">Cancerous lesions that can spread to other tissues and organs. Requires immediate medical attention.</p>
+                    <div class="mt-3">
+                        <span class="badge bg-danger">Cancerous</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Key Differences Section -->
+    <div class="row mt-5">
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-heart"></i> Benign Characteristics</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled">
+                        <li><i class="fas fa-check text-success me-2"></i> Slow growth</li>
+                        <li><i class="fas fa-check text-success me-2"></i> Well-defined borders</li>
+                        <li><i class="fas fa-check text-success me-2"></i> Don't spread to other areas</li>
+                        <li><i class="fas fa-check text-success me-2"></i> Usually painless</li>
+                        <li><i class="fas fa-check text-success me-2"></i> Good treatment outcomes</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0"><i class="fas fa-exclamation-triangle"></i> Malignant Characteristics</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled">
+                        <li><i class="fas fa-times text-danger me-2"></i> Rapid growth</li>
+                        <li><i class="fas fa-times text-danger me-2"></i> Irregular borders</li>
+                        <li><i class="fas fa-times text-danger me-2"></i> Can spread (metastasize)</li>
+                        <li><i class="fas fa-times text-danger me-2"></i> May cause pain</li>
+                        <li><i class="fas fa-times text-danger me-2"></i> Requires immediate treatment</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Warning Signs -->
+    <div class="row mt-5">
+        <div class="col-lg-8 mx-auto">
+            <div class="card border-warning">
+                <div class="card-header bg-warning">
+                    <h5 class="mb-0"><i class="fas fa-bell"></i> Warning Signs to Watch For</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <ul>
+                                <li>Persistent mouth sores</li>
+                                <li>White or red patches</li>
+                                <li>Difficulty swallowing</li>
+                                <li>Unexplained bleeding</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <ul>
+                                <li>Loose teeth</li>
+                                <li>Changes in voice</li>
+                                <li>Persistent pain</li>
+                                <li>Lumps or thickening</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="alert alert-info mt-3">
+                        <strong>Important:</strong> This system is for educational purposes only. Always consult healthcare professionals for proper diagnosis and treatment.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}Detection - Oral Cancer Detection{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header text-center">
+                    <h3><i class="fas fa-upload"></i> Upload Image for Analysis</h3>
+                    <p class="mb-0 text-muted">Upload an oral image to detect potential lesions</p>
+                </div>
+                <div class="card-body">
+                    <form method="POST" enctype="multipart/form-data" id="uploadForm">
+                        <div class="mb-4">
+                            <label for="file" class="form-label">Select Image File</label>
+                            <input type="file" class="form-control" id="file" name="file" accept=".png,.jpg,.jpeg,.gif" required>
+                            <div class="form-text">Supported formats: PNG, JPG, JPEG, GIF (Max size: 16MB)</div>
+                        </div>
+                        
+                        <div class="text-center">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-search"></i> Analyze Image
+                            </button>
+                        </div>
+                    </form>
+                    
+                    <div id="imagePreview" class="mt-4 text-center" style="display: none;">
+                        <h5>Preview:</h5>
+                        <img id="preview" src="" alt="Preview" class="img-fluid" style="max-height: 300px;">
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Instructions -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5><i class="fas fa-info-circle"></i> Instructions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>For Best Results:</h6>
+                            <ul>
+                                <li>Use good lighting</li>
+                                <li>Keep image in focus</li>
+                                <li>Capture the area of concern clearly</li>
+                                <li>Avoid shadows and reflections</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Important Notes:</h6>
+                            <ul>
+                                <li>This is a screening tool only</li>
+                                <li>Always consult healthcare professionals</li>
+                                <li>Results are not a medical diagnosis</li>
+                                <li>Seek immediate medical attention for concerns</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('file').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            document.getElementById('preview').src = e.target.result;
+            document.getElementById('imagePreview').style.display = 'block';
+        };
+        reader.readAsDataURL(file);
+    }
+});
+</script>
+{% endblock %}

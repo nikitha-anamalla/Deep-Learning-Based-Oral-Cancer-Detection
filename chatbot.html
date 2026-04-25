@@ -1,0 +1,458 @@
+{% extends "base.html" %}
+
+{% block title %}Chatbot - Oral Cancer Detection{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card">
+                <div class="card-header text-center bg-primary text-white">
+                    <h3><i class="fas fa-robot"></i> Oral Cancer AI Assistant</h3>
+                    <p class="mb-0">Your comprehensive guide to oral cancer information and prevention</p>
+                </div>
+                <div class="card-body">
+                    <div id="chatMessages" class="chat-messages mb-3" style="height: 500px; overflow-y: auto; border: 1px solid #dee2e6; padding: 20px; border-radius: 10px; background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);">
+                        <div class="message bot-message mb-3">
+                            <div class="d-flex">
+                                <div class="me-3">
+                                    <div class="avatar bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                                        <i class="fas fa-robot"></i>
+                                    </div>
+                                </div>
+                                <div class="message-content flex-grow-1">
+                                    <div class="bg-primary text-white p-3 rounded-3 shadow-sm">
+                                        <strong>Welcome to your Oral Cancer AI Assistant! 🦷</strong>
+                                        <br><br>
+                                        I'm here to provide comprehensive information about:
+                                        <ul class="mb-2 mt-2">
+                                            <li><strong>Oral Cancer Basics:</strong> Types, symptoms, and causes</li>
+                                            <li><strong>Prevention:</strong> Lifestyle changes and risk reduction</li>
+                                            <li><strong>Detection:</strong> Self-examination and warning signs</li>
+                                            <li><strong>Treatment:</strong> Options and recovery process</li>
+                                            <li><strong>Your Results:</strong> Understanding AI predictions</li>
+                                        </ul>
+                                        <em>Ask me anything! I'm designed to provide detailed, helpful answers.</em>
+                                    </div>
+                                    <small class="text-muted">AI Assistant • Just now</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="input-group mb-3">
+                        <input type="text" id="messageInput" class="form-control form-control-lg" placeholder="Ask me anything about oral cancer..." onkeypress="handleKeyPress(event)" style="border-radius: 25px 0 0 25px;">
+                        <button class="btn btn-primary btn-lg" onclick="sendMessage()" style="border-radius: 0 25px 25px 0;">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                    
+                    <!-- Enhanced Quick Questions -->
+                    <div class="quick-questions">
+                        <h6 class="text-muted mb-3"><i class="fas fa-lightning-bolt"></i> Quick Questions:</h6>
+                        <div class="row g-2">
+                            <div class="col-md-3">
+                                <button class="btn btn-outline-primary btn-sm w-100 mb-2" onclick="sendQuickMessage('What are the early symptoms of oral cancer?')">
+                                    <i class="fas fa-search"></i> Early Symptoms
+                                </button>
+                            </div>
+                            <div class="col-md-3">
+                                <button class="btn btn-outline-success btn-sm w-100 mb-2" onclick="sendQuickMessage('How can I prevent oral cancer?')">
+                                    <i class="fas fa-shield-alt"></i> Prevention
+                                </button>
+                            </div>
+                            <div class="col-md-3">
+                                <button class="btn btn-outline-info btn-sm w-100 mb-2" onclick="sendQuickMessage('Explain benign vs malignant lesions')">
+                                    <i class="fas fa-microscope"></i> Lesion Types
+                                </button>
+                            </div>
+                            <div class="col-md-3">
+                                <button class="btn btn-outline-warning btn-sm w-100 mb-2" onclick="sendQuickMessage('What does my AI result mean?')">
+                                    <i class="fas fa-chart-line"></i> My Results
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="row g-2 mt-2">
+                            <div class="col-md-3">
+                                <button class="btn btn-outline-danger btn-sm w-100 mb-2" onclick="sendQuickMessage('When should I see a doctor?')">
+                                    <i class="fas fa-user-md"></i> See Doctor
+                                </button>
+                            </div>
+                            <div class="col-md-3">
+                                <button class="btn btn-outline-secondary btn-sm w-100 mb-2" onclick="sendQuickMessage('How do I do a self-examination?')">
+                                    <i class="fas fa-hand-paper"></i> Self-Exam
+                                </button>
+                            </div>
+                            <div class="col-md-3">
+                                <button class="btn btn-outline-dark btn-sm w-100 mb-2" onclick="sendQuickMessage('What are the risk factors?')">
+                                    <i class="fas fa-exclamation-triangle"></i> Risk Factors
+                                </button>
+                            </div>
+                            <div class="col-md-3">
+                                <button class="btn btn-outline-primary btn-sm w-100 mb-2" onclick="sendQuickMessage('What treatment options are available?')">
+                                    <i class="fas fa-hospital"></i> Treatment
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Chat Statistics -->
+                    <div class="mt-4 p-3 bg-light rounded">
+                        <div class="row text-center">
+                            <div class="col-md-4">
+                                <div class="stat-item">
+                                    <i class="fas fa-comments text-primary fa-2x"></i>
+                                    <h5 id="messageCount" class="mt-2">0</h5>
+                                    <small class="text-muted">Messages</small>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="stat-item">
+                                    <i class="fas fa-clock text-success fa-2x"></i>
+                                    <h5 id="sessionTime" class="mt-2">0:00</h5>
+                                    <small class="text-muted">Session Time</small>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="stat-item">
+                                    <i class="fas fa-brain text-info fa-2x"></i>
+                                    <h5 class="mt-2">AI Powered</h5>
+                                    <small class="text-muted">Smart Responses</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Information Cards -->
+            <div class="row mt-4">
+                <div class="col-md-4">
+                    <div class="card border-success">
+                        <div class="card-body text-center">
+                            <i class="fas fa-shield-alt text-success fa-3x mb-3"></i>
+                            <h5>Prevention Focus</h5>
+                            <p class="text-muted">Learn about lifestyle changes and risk reduction strategies</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card border-info">
+                        <div class="card-body text-center">
+                            <i class="fas fa-search text-info fa-3x mb-3"></i>
+                            <h5>Early Detection</h5>
+                            <p class="text-muted">Understand symptoms and self-examination techniques</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card border-warning">
+                        <div class="card-body text-center">
+                            <i class="fas fa-stethoscope text-warning fa-3x mb-3"></i>
+                            <h5>Medical Guidance</h5>
+                            <p class="text-muted">Know when to seek professional medical attention</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.chat-messages {
+    background-image: 
+        radial-gradient(circle at 25px 25px, rgba(255,255,255,0.2) 2px, transparent 0),
+        radial-gradient(circle at 75px 75px, rgba(255,255,255,0.2) 2px, transparent 0);
+    background-size: 100px 100px;
+}
+
+.user-message {
+    justify-content: flex-end;
+}
+
+.user-message .message-content {
+    max-width: 70%;
+    margin-left: auto;
+}
+
+.user-message .bg-success {
+    background: linear-gradient(135deg, #28a745 0%, #20c997 100%) !important;
+}
+
+.bot-message .message-content {
+    max-width: 80%;
+}
+
+.bot-message .bg-primary {
+    background: linear-gradient(135deg, #007bff 0%, #6610f2 100%) !important;
+}
+
+.avatar {
+    min-width: 40px;
+    min-height: 40px;
+}
+
+.typing-indicator {
+    display: none;
+    padding: 15px;
+    background: rgba(0,123,255,0.1);
+    border-radius: 20px;
+    margin: 10px 0;
+}
+
+.typing-indicator span {
+    height: 8px;
+    width: 8px;
+    float: left;
+    margin: 0 2px;
+    background-color: #007bff;
+    display: block;
+    border-radius: 50%;
+    opacity: 0.4;
+    animation: 1.4s blink ease-in-out infinite both;
+}
+
+.typing-indicator span:nth-child(2) {
+    animation-delay: .2s;
+}
+
+.typing-indicator span:nth-child(3) {
+    animation-delay: .4s;
+}
+
+@keyframes blink {
+    0%, 80%, 100% {
+        opacity: .4;
+    }
+    40% {
+        opacity: 1;
+    }
+}
+
+.quick-questions .btn {
+    transition: all 0.3s ease;
+    font-size: 0.85rem;
+}
+
+.quick-questions .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+.stat-item {
+    padding: 10px;
+    border-radius: 10px;
+    transition: all 0.3s ease;
+}
+
+.stat-item:hover {
+    background: white;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.message-content {
+    animation: slideIn 0.3s ease-out;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Scrollbar styling */
+.chat-messages::-webkit-scrollbar {
+    width: 8px;
+}
+
+.chat-messages::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+}
+
+.chat-messages::-webkit-scrollbar-thumb {
+    background: #007bff;
+    border-radius: 10px;
+}
+
+.chat-messages::-webkit-scrollbar-thumb:hover {
+    background: #0056b3;
+}
+</style>
+
+<script>
+let messageCount = 0;
+let sessionStartTime = new Date();
+
+function updateStats() {
+    const now = new Date();
+    const sessionTime = Math.floor((now - sessionStartTime) / 1000);
+    const minutes = Math.floor(sessionTime / 60);
+    const seconds = sessionTime % 60;
+    document.getElementById('sessionTime').textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+    document.getElementById('messageCount').textContent = messageCount;
+}
+
+setInterval(updateStats, 1000);
+
+function handleKeyPress(event) {
+    if (event.key === 'Enter' && !event.shiftKey) {
+        event.preventDefault();
+        sendMessage();
+    }
+}
+
+function sendQuickMessage(message) {
+    document.getElementById('messageInput').value = message;
+    sendMessage();
+}
+
+function sendMessage() {
+    const messageInput = document.getElementById('messageInput');
+    const message = messageInput.value.trim();
+    
+    if (!message) return;
+    
+    // Add user message to chat
+    addMessage(message, 'user');
+    messageInput.value = '';
+    messageCount++;
+    
+    // Show typing indicator
+    showTypingIndicator();
+    
+    // Send message to backend
+    fetch('/chat', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ message: message })
+    })
+    .then(response => response.json())
+    .then(data => {
+        hideTypingIndicator();
+        addMessage(data.response, 'bot');
+        messageCount++;
+    })
+    .catch(error => {
+        hideTypingIndicator();
+        addMessage('I apologize, but I encountered a technical issue. Please try asking your question again, or refresh the page if the problem persists.', 'bot');
+        console.error('Error:', error);
+    });
+}
+
+function addMessage(message, sender) {
+    const chatMessages = document.getElementById('chatMessages');
+    const messageDiv = document.createElement('div');
+    messageDiv.className = `message ${sender}-message mb-3`;
+    
+    const timestamp = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+    
+    if (sender === 'user') {
+        messageDiv.innerHTML = `
+            <div class="d-flex justify-content-end">
+                <div class="message-content">
+                    <div class="bg-success text-white p-3 rounded-3 shadow-sm">
+                        ${formatMessage(message)}
+                    </div>
+                    <small class="text-muted d-block text-end mt-1">You • ${timestamp}</small>
+                </div>
+                <div class="ms-3">
+                    <div class="avatar bg-success text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                        <i class="fas fa-user"></i>
+                    </div>
+                </div>
+            </div>
+        `;
+    } else {
+        messageDiv.innerHTML = `
+            <div class="d-flex">
+                <div class="me-3">
+                    <div class="avatar bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                </div>
+                <div class="message-content flex-grow-1">
+                    <div class="bg-primary text-white p-3 rounded-3 shadow-sm">
+                        ${formatMessage(message)}
+                    </div>
+                    <small class="text-muted">AI Assistant • ${timestamp}</small>
+                </div>
+            </div>
+        `;
+    }
+    
+    chatMessages.appendChild(messageDiv);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+function formatMessage(message) {
+    // Convert markdown-style formatting to HTML
+    message = message.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+    message = message.replace(/\*(.*?)\*/g, '<em>$1</em>');
+    message = message.replace(/\n/g, '<br>');
+    
+    // Format lists
+    message = message.replace(/^• (.*$)/gim, '<li>$1</li>');
+    message = message.replace(/(<li>.*<\/li>)/s, '<ul>$1</ul>');
+    
+    // Format emojis and icons
+    message = message.replace(/🟢/g, '<span class="badge bg-success">●</span>');
+    message = message.replace(/🔵/g, '<span class="badge bg-primary">●</span>');
+    message = message.replace(/🟡/g, '<span class="badge bg-warning">●</span>');
+    message = message.replace(/🔴/g, '<span class="badge bg-danger">●</span>');
+    message = message.replace(/🚨/g, '<i class="fas fa-exclamation-triangle text-danger"></i>');
+    message = message.replace(/👨‍⚕️/g, '<i class="fas fa-user-md text-primary"></i>');
+    message = message.replace(/⚡/g, '<i class="fas fa-bolt text-warning"></i>');
+    
+    return message;
+}
+
+function showTypingIndicator() {
+    const chatMessages = document.getElementById('chatMessages');
+    const typingDiv = document.createElement('div');
+    typingDiv.id = 'typingIndicator';
+    typingDiv.className = 'message bot-message mb-3';
+    typingDiv.innerHTML = `
+        <div class="d-flex">
+            <div class="me-3">
+                <div class="avatar bg-secondary text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                    <i class="fas fa-robot"></i>
+                </div>
+            </div>
+            <div class="message-content">
+                <div class="typing-indicator" style="display: block;">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span style="margin-left: 10px; color: #007bff;">AI is thinking...</span>
+                </div>
+            </div>
+        </div>
+    `;
+    chatMessages.appendChild(typingDiv);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+function hideTypingIndicator() {
+    const typingIndicator = document.getElementById('typingIndicator');
+    if (typingIndicator) {
+        typingIndicator.remove();
+    }
+}
+
+// Initialize
+document.addEventListener('DOMContentLoaded', function() {
+    updateStats();
+    document.getElementById('messageInput').focus();
+});
+</script>
+{% endblock %}

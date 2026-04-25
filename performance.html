@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+
+{% block title %}Performance - Oral Cancer Detection{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-lg-12">
+            <div class="card">
+                <div class="card-header text-center">
+                    <h3><i class="fas fa-chart-bar"></i> Model Performance</h3>
+                    <p class="mb-0 text-muted">Training dataset statistics and model metrics</p>
+                </div>
+                <div class="card-body">
+                    <!-- Dataset Statistics -->
+                    <div class="row mb-4">
+                        <div class="col-lg-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5><i class="fas fa-database"></i> Dataset Distribution</h5>
+                                </div>
+                                <div class="card-body">
+                                    <canvas id="datasetChart" width="400" height="300"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5><i class="fas fa-list"></i> Class Statistics</h5>
+                                </div>
+                                <div class="card-body">
+                                    <table class="table table-striped">
+                                        <thead>
+                                            <tr>
+                                                <th>Class</th>
+                                                <th>Samples</th>
+                                                <th>Percentage</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for i in range(labels|length) %}
+                                            <tr>
+                                                <td>{{ labels[i].replace('_', ' ').title() }}</td>
+                                                <td>{{ values[i] }}</td>
+                                                <td>{{ "%.1f"|format((values[i] / values|sum * 100)) }}%</td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Model Architecture -->
+                    <div class="row mb-4">
+                        <div class="col-lg-12">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5><i class="fas fa-network-wired"></i> Model Architecture</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <h6>Base Model:</h6>
+                                            <p>MobileNetV2 (Pre-trained on ImageNet)</p>
+                                            
+                                            <h6>Input Shape:</h6>
+                                            <p>224 × 224 × 3 (RGB Images)</p>
+                                            
+                                            <h6>Output Classes:</h6>
+                                            <ul>
+                                                <li>Normal</li>
+                                                <li>Benign Lesions</li>
+                                                <li>Malignant Lesions</li>
+                                                <li>Pre-cancer</li>
+                                            </ul>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <h6>Training Parameters:</h6>
+                                            <ul>
+                                                <li><strong>Optimizer:</strong> Adam</li>
+                                                <li><strong>Loss Function:</strong> Categorical Crossentropy</li>
+                                                <li><strong>Metrics:</strong> Accuracy</li>
+                                                <li><strong>Data Augmentation:</strong> Yes</li>
+                                                <li><strong>Transfer Learning:</strong> Yes</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- XAI Information -->
+                    <div class="row">
+                        <div class="col-lg-12">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5><i class="fas fa-eye"></i> Explainable AI (XAI)</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-8">
+                                            <h6>Grad-CAM (Gradient-weighted Class Activation Mapping)</h6>
+                                            <p>Our system uses Grad-CAM to provide visual explanations of the model's predictions:</p>
+                                            <ul>
+                                                <li><strong>Transparency:</strong> Shows which parts of the image influenced the prediction</li>
+                                                <li><strong>Trust:</strong> Helps users understand the AI's decision-making process</li>
+                                                <li><strong>Validation:</strong> Allows medical professionals to verify the model's focus areas</li>
+                                                <li><strong>Learning:</strong> Helps improve model performance by identifying potential biases</li>
+                                            </ul>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="alert alert-info">
+                                                <h6><i class="fas fa-lightbulb"></i> How to Read Heatmaps</h6>
+                                                <ul class="mb-0">
+                                                    <li><span class="badge bg-danger">Red</span> High importance</li>
+                                                    <li><span class="badge bg-warning">Yellow</span> Medium importance</li>
+                                                    <li><span class="badge bg-primary">Blue</span> Low importance</li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+// Dataset Distribution Chart
+const ctx = document.getElementById('datasetChart').getContext('2d');
+const datasetChart = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+        labels: {{ labels|tojson }},
+        datasets: [{
+            data: {{ values|tojson }},
+            backgroundColor: [
+                '#17a2b8',  // info - benign
+                '#dc3545',  // danger - malignant
+                '#28a745',  // success - normal
+                '#ffc107'   // warning - pre-cancer
+            ],
+            borderWidth: 2,
+            borderColor: '#fff'
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                position: 'bottom',
+                labels: {
+                    padding: 20,
+                    usePointStyle: true
+                }
+            },
+            tooltip: {
+                callbacks: {
+                    label: function(context) {
+                        const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                        const percentage = ((context.parsed / total) * 100).toFixed(1);
+                        return context.label + ': ' + context.parsed + ' (' + percentage + '%)';
+                    }
+                }
+            }
+        }
+    }
+});
+</script>
+{% endblock %}
